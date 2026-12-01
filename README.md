@@ -33,6 +33,34 @@ flowchart LR
 | **Propriété & accès** | qui répond de quoi, qui accède à quoi | [docs/ownership-sla.md](docs/ownership-sla.md) |
 | **SLA de fraîcheur** | la donnée est promise à une fraîcheur, l'écart alerte | [docs/ownership-sla.md](docs/ownership-sla.md) |
 
+## 🧭 Méthodologie : la démarche, étape par étape
+
+**1. Partir des trois questions que se pose un utilisateur.** Que signifie cette donnée ? D'où vient-elle ? Puis-je
+m'y fier ? Chaque pilier répond à l'une d'elles. Ce qui ne répond à aucune n'a pas été ajouté.
+
+**2. Gouverner une plateforme qui existe déjà.** Le cadre s'applique aux Projets 07 → 10, réellement construits.
+Chaque règle se vérifie donc sur une vraie table, au lieu de rester une politique sans objet.
+
+**3. Préférer ce qui s'applique tout seul à ce qui se documente.** La qualité repose sur 28 tests dbt qui bloquent le
+pipeline (unicité, complétude, intégrité, valeurs autorisées), pas sur une checklist à relire. Le lignage est généré
+par dbt à partir du code : il est exact par construction et ne peut pas se périmer.
+
+**4. Écrire le reste en peu de mots, une fois.** Le dictionnaire donne à chaque champ un sens, un responsable et une
+règle. Les conventions de nommage (`stg_`, `fct_`, `dim_`, clés en `_key`) permettent de lire un nom sans ouvrir la
+documentation.
+
+**5. Nommer un responsable et une promesse.** Chaque couche a un propriétaire (Data Engineer pour l'entrepôt, Data
+Analyst pour les définitions métier) et un délai de fraîcheur, avec son seuil d'alerte. Les accès suivent le moindre
+privilège : la RLS du Projet 09 limite un responsable pays à son pays, et les données personnelles ne sortent jamais
+dans les visuels.
+
+**6. Dire ce qui est appliqué et ce qui ne l'est pas.** La section suivante sépare les règles vérifiées par une machine
+des règles seulement écrites.
+
+**Ce que j'ai écarté et pourquoi :** un outil de catalogue (Collibra, DataHub) pour 4 schémas, un dictionnaire rempli à
+la main en double de dbt. **Limite :** le SLA de fraîcheur est défini mais pas encore surveillé automatiquement : il
+faudrait un horodatage de chargement dans `raw` pour activer `dbt source freshness`.
+
 ## ✅ Ce qui est réellement enforced (pas que du document)
 
 - **28 tests de qualité dbt** exécutés sur le périmètre 07/10 → `PASS=28, ERROR=0`
